@@ -1,0 +1,63 @@
+# Use with the "REST Client" extension in VS Code (humao.rest-client).
+# Click "Send Request" above each request. Run them in order.
+
+@host = http://localhost:8080
+
+### 1. Claimant submits a motor claim
+POST {{host}}/api/claims
+Content-Type: application/json
+
+{
+  "claimantName": "Deepika Varma",
+  "claimantEmail": "deepu@example.com",
+  "market": "SG",
+  "claimType": "MOTOR",
+  "description": "Rear-ended at a traffic light",
+  "incidentDate": "2026-12-01",
+  "claimedAmount": 4500.00
+}
+
+### 2. Officer queue (new claims waiting)
+GET {{host}}/api/claims?status=SUBMITTED
+
+### 3. Officer picks up claim 1
+POST {{host}}/api/claims/1/assign
+Content-Type: application/json
+
+{ "officer": "nikhil" }
+
+### 4. Officer asks for more information
+POST {{host}}/api/claims/1/transition
+Content-Type: application/json
+
+{ "to": "INFO_REQUESTED", "officer": "nikhil", "note": "Please upload the police report number" }
+
+### 5. Claimant provides the information
+POST {{host}}/api/claims/1/info
+Content-Type: application/json
+
+{ "claimantEmail": "deepu@example.com", "message": "Police report no. SP-123456" }
+
+### 6. Officer approves and revises the reserve
+POST {{host}}/api/claims/1/transition
+Content-Type: application/json
+
+{ "to": "APPROVED", "officer": "nikhil", "note": "Covered under policy", "reserveAmount": 4200.00 }
+
+### 7. Claim timeline
+GET {{host}}/api/claims/1/history
+
+### 8. Claimant tracks their claims
+GET {{host}}/api/claims?claimantEmail=deepu@example.com
+
+### 9. Officer workload
+GET {{host}}/api/reports/workload?officer=nikhil
+
+### 10. Manager: liability exposure
+GET {{host}}/api/reports/exposure
+
+### 11. Invalid move (should return 409)
+POST {{host}}/api/claims/1/transition
+Content-Type: application/json
+
+{ "to": "REJECTED", "officer": "nikhil", "note": "Not allowed from APPROVED" }
