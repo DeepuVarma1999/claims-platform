@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,16 +50,8 @@ public class ClaimService {
 
     @Transactional(readOnly = true)
     public List<Claim> list(ClaimStatus status, String claimantEmail, String officer) {
-        if (claimantEmail != null) {
-            return claims.findByClaimantEmailIgnoreCaseOrderByCreatedAtDesc(claimantEmail);
-        }
-        if (officer != null) {
-            return claims.findByAssignedOfficerOrderByCreatedAtAsc(officer);
-        }
-        if (status != null) {
-            return claims.findByStatusOrderByCreatedAtAsc(status);
-        }
-        return claims.findAll();
+        
+        return claims.findByFilters(status, claimantEmail, officer);
     }
 
     @Transactional(readOnly = true)
@@ -75,7 +68,7 @@ public class ClaimService {
             throw conflict("Only SUBMITTED claims can be picked up; this one is " + claim.getStatus());
         }
         move(claim, ClaimStatus.UNDER_REVIEW, officer, "Picked up by " + officer);
-        claim.setAssignedOfficer(officer);
+        claim.setAssignedOfficer(officer); 
         return claim;
     }
 
@@ -86,9 +79,9 @@ public class ClaimService {
         if (claim.getStatus() == ClaimStatus.SUBMITTED) {
             throw conflict("Claim has not been picked up yet; use the assign endpoint first");
         }
-        if (!r.officer().equals(claim.getAssignedOfficer())) {
+        if (!Objects.equals(r.officer(),claim.getAssignedOfficer())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Claim is assigned to " + claim.getAssignedOfficer());
+                    "Claim is assigned to Another officer");
         }
         if (r.reserveAmount() != null) {
             claim.setReserveAmount(r.reserveAmount());
