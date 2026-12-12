@@ -1,2 +1,2 @@
 # claims-platform
-Created to manage Chubb insurance claims management application
+Created to manage Chubb insurance claims application
