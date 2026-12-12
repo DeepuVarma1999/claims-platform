@@ -34,6 +34,16 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
             """)
     List<StatusCountRow> workload(@Param("officer") String officer);
 
+    @Query("""
+            select c FROM Claim c 
+            WHERE (:status IS NULL OR c.status = :status)
+            AND (:email IS NULL OR LOWER(c.claimantEmail) = LOWER(:email))
+            AND (:officer IS NULL OR c.assignedOfficer = :officer)
+            ORDER BY c.createdAt ASC """)
+    List<Claim> findByFilters(@Param("status") ClaimStatus status, @Param("email") String email,
+            @Param("officer") String officer);
+
+
     interface MarketExposureRow {
         String getMarket();
         BigDecimal getTotal();
