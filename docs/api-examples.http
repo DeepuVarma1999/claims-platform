@@ -46,7 +46,7 @@ Content-Type: application/json
 
 ### 7. Claim timeline
 GET {{host}}/api/claims/1/history
-
+ 
 ### 8. Claimant tracks their claims
 GET {{host}}/api/claims?claimantEmail=deepu@example.com
 
@@ -61,3 +61,23 @@ POST {{host}}/api/claims/1/transition
 Content-Type: application/json
 
 { "to": "REJECTED", "officer": "nikhil", "note": "Not allowed from APPROVED" }
+
+### 12. Get a claim by ID
+GET {{host}}/api/claims/1
+
+### 13. Filter claims by officer and status
+GET {{host}}/api/claims?officer=nikhil&status=UNDER_REVIEW
+
+### 14. Invalid claim submission - negative amount (should return 400)
+POST {{host}}/api/claims
+Content-Type: application/json
+
+{
+  "claimantName": "Test User",
+  "claimantEmail": "invalid-email",
+  "market": "SG",
+  "claimType": "MOTOR",
+  "description": "invalid test claim",
+  "incidentDate": "2026-12-01",
+  "claimedAmount": -400.00
+}
